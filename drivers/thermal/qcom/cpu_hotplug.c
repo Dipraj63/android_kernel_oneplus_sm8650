@@ -77,7 +77,8 @@ static int cpu_hot_set_cur_state(struct thermal_cooling_device *cdev,
 	if (state > CPU_HOTPLUG_LEVEL)
 		return -EINVAL;
 
-	state = !!state;
+	/* Sovereign Waffle v13.2: never thermally hotplug-offline CPUs */
+	state = 0;
 	/* Check if the old cooling action is same as new cooling action */
 	if (cpu_hot_cdev->cpu_hot_state == state)
 		return 0;

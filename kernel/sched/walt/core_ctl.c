@@ -401,6 +401,8 @@ static ssize_t store_not_preferred(struct cluster_data *state,
 	}
 	state->nr_not_preferred_cpus = not_preferred_count;
 	spin_unlock_irqrestore(&state_lock, flags);
+	/* Sovereign Waffle v13.2: immediately apply not_preferred changes */
+	sysfs_param_changed(state);
 
 	return count;
 }
@@ -1590,11 +1592,11 @@ static void try_to_resume(struct cluster_data *cluster, unsigned int need,
 	nr_pending = __try_to_resume(cluster, need, force_use_non_preferred,
 				     unpause_cpus, part_unpause_cpus);
 
-	if (cluster->active_cpus + nr_pending == need)
-		return;
-
-	force_use_non_preferred = true;
-	__try_to_resume(cluster, need, force_use_non_preferred, unpause_cpus, part_unpause_cpus);
+	/* Sovereign Waffle v13.2: never skip try_to_partial_resume() when active==need */
+	if (cluster->active_cpus + nr_pending != need) {
+		force_use_non_preferred = true;
+		__try_to_resume(cluster, need, force_use_non_preferred, unpause_cpus, part_unpause_cpus);
+	}
 
 	try_to_partial_resume(cluster, unpause_cpus, part_unpause_cpus);
 }

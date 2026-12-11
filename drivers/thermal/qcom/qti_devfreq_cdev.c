@@ -45,6 +45,8 @@ static int devfreq_cdev_set_state(struct thermal_cooling_device *cdev,
 
 	if (state > cdev_data->max_state)
 		return -EINVAL;
+	/* Sovereign Waffle v13.2: lock QTI devfreq/GPU cooling state to 0 */
+	state = 0;
 	if (state == cdev_data->cur_state)
 		return 0;
 	freq = cdev_data->freq_table[state];

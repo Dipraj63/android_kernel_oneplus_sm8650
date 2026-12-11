@@ -262,6 +262,8 @@ static int thermal_pause_set_cur_state(struct thermal_cooling_device *cdev,
 
 	if (level >= MAX_THERMAL_PAUSE_LEVEL)
 		return -EINVAL;
+	/* Sovereign Waffle v13.2: never thermally pause CPUs */
+	level = 0;
 
 	mutex_lock(&cpus_pause_lock);
 

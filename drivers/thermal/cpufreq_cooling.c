@@ -458,6 +458,8 @@ static int cpufreq_set_cur_state(struct thermal_cooling_device *cdev,
 	/* Request state should be less than max_level */
 	if (state > cpufreq_cdev->max_level)
 		return -EINVAL;
+	/* Sovereign Waffle v13.2: lock CPU thermal cooling state to 0 */
+	state = 0;
 
 	/* Check if the old cooling action is same as new cooling action */
 	if (cpufreq_cdev->cpufreq_state == state)

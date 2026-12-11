@@ -90,13 +90,14 @@ static int devfreq_cooling_set_cur_state(struct thermal_cooling_device *cdev,
 	unsigned long freq;
 	int perf_idx;
 
+	if (state > dfc->max_state)
+		return -EINVAL;
+	/* Sovereign Waffle v13.2: lock devfreq/GPU cooling state to 0 */
+	state = 0;
 	if (state == dfc->cooling_state)
 		return 0;
 
 	dev_dbg(dev, "Setting cooling state %lu\n", state);
-
-	if (state > dfc->max_state)
-		return -EINVAL;
 
 	if (dfc->em_pd) {
 		perf_idx = dfc->max_state - state;

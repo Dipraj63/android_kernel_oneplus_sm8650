@@ -60,6 +60,8 @@ static int userspace_set_cur_state(struct thermal_cooling_device *cdev,
 
 	if (state > usr_cdev->max_level)
 		return -EINVAL;
+	/* Sovereign Waffle v13.2: lock userspace/display-fps cooling state to 0 */
+	state = 0;
 
 	if (usr_cdev->cur_level == state)
 		return 0;

@@ -315,16 +315,8 @@ static void handle_non_critical_trips(struct thermal_zone_device *tz, int trip)
 
 void thermal_zone_device_critical(struct thermal_zone_device *tz)
 {
-	/*
-	 * poweroff_delay_ms must be a carefully profiled positive value.
-	 * Its a must for forced_emergency_poweroff_work to be scheduled.
-	 */
-	int poweroff_delay_ms = CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS;
-
-	dev_emerg(&tz->device, "%s: critical temperature reached, "
-		  "shutting down\n", tz->type);
-
-	hw_protection_shutdown("Temperature too high", poweroff_delay_ms);
+	/* Sovereign Waffle v13.2: suppress software critical thermal shutdown */
+	dev_dbg(&tz->device, "%s: critical trip suppressed\n", tz->type);
 }
 EXPORT_SYMBOL(thermal_zone_device_critical);
 
@@ -335,12 +327,8 @@ static void handle_critical_trips(struct thermal_zone_device *tz,
 	if (trip_temp <= 0 || tz->temperature < trip_temp)
 		return;
 
+	/* Sovereign Waffle v13.2: trace only, never invoke ->hot() or ->critical() */
 	trace_thermal_zone_trip(tz, trip, trip_type);
-
-	if (trip_type == THERMAL_TRIP_HOT && tz->ops->hot)
-		tz->ops->hot(tz);
-	else if (trip_type == THERMAL_TRIP_CRITICAL)
-		tz->ops->critical(tz);
 }
 
 static void handle_thermal_trip(struct thermal_zone_device *tz, int trip)

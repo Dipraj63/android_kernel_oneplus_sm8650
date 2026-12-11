@@ -265,9 +265,9 @@ static int walt_proc_sbt_pause_handler(struct ctl_table *table,
 	unsigned int old_value;
 	unsigned long bitmask;
 	const unsigned long *bitmaskp = &bitmask;
-	static bool written_once;
 	static DEFINE_MUTEX(mutex);
 
+	/* Sovereign Waffle v13.2: allow dynamic per-profile sbt_pause updates */
 	mutex_lock(&mutex);
 
 	old_value = sysctl_sched_sbt_pause_cpus;
@@ -275,16 +275,9 @@ static int walt_proc_sbt_pause_handler(struct ctl_table *table,
 	if (ret || !write || (old_value == sysctl_sched_sbt_pause_cpus))
 		goto unlock;
 
-	if (written_once) {
-		sysctl_sched_sbt_pause_cpus = old_value;
-		goto unlock;
-	}
-
 	bitmask = (unsigned long)sysctl_sched_sbt_pause_cpus;
 	bitmap_copy(sysctl_bitmap, bitmaskp, WALT_NR_CPUS);
 	cpumask_copy(&cpus_for_sbt_pause, to_cpumask(sysctl_bitmap));
-
-	written_once = true;
 unlock:
 	mutex_unlock(&mutex);
 	return ret;
@@ -299,9 +292,9 @@ static int walt_proc_pipeline_cpus_handler(struct ctl_table *table,
 	unsigned int old_value;
 	unsigned long bitmask;
 	const unsigned long *bitmaskp = &bitmask;
-	static bool written_once;
 	static DEFINE_MUTEX(mutex);
 
+	/* Sovereign Waffle v13.2: allow dynamic per-profile pipeline_cpus updates */
 	mutex_lock(&mutex);
 
 	old_value = sysctl_sched_pipeline_cpus;
@@ -309,16 +302,9 @@ static int walt_proc_pipeline_cpus_handler(struct ctl_table *table,
 	if (ret || !write || (old_value == sysctl_sched_pipeline_cpus))
 		goto unlock;
 
-	if (written_once) {
-		sysctl_sched_pipeline_cpus = old_value;
-		goto unlock;
-	}
-
 	bitmask = (unsigned long)sysctl_sched_pipeline_cpus;
 	bitmap_copy(sysctl_bitmap, bitmaskp, WALT_NR_CPUS);
 	cpumask_copy(&cpus_for_pipeline, to_cpumask(sysctl_bitmap));
-
-	written_once = true;
 unlock:
 	mutex_unlock(&mutex);
 	return ret;

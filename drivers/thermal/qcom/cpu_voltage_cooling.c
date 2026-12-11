@@ -49,6 +49,8 @@ static int cc_set_cur_state(struct thermal_cooling_device *cdev,
 
 	if (state > cc_cdev->map_freq_ct)
 		return -EINVAL;
+	/* Sovereign Waffle v13.2: lock CPU voltage cooling state to 0 */
+	state = 0;
 
 	if (state == cc_cdev->thermal_state)
 		return 0;

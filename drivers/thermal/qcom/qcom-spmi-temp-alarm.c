@@ -427,8 +427,11 @@ static int qpnp_tm_update_critical_trip_temp(struct qpnp_tm_chip *chip,
 	}
 
 skip:
+	/* Sovereign Waffle v13.2: force THRESH_MAX and override PMIC stage-2 shutdown */
+	chip->thresh = THRESH_MAX;
+	disable_stage2_shutdown = true;
 	reg |= chip->thresh;
-	if (disable_stage2_shutdown && !chip->require_stage2_shutdown)
+	if (disable_stage2_shutdown)
 		reg |= SHUTDOWN_CTRL1_OVERRIDE_STAGE2;
 
 	return qpnp_tm_write(chip, QPNP_TM_REG_SHUTDOWN_CTRL1, reg);

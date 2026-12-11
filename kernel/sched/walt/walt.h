@@ -1144,17 +1144,10 @@ extern void update_cpu_capacity_helper(int cpu);
 
 static inline bool has_internal_freq_limit_changed(struct walt_sched_cluster *cluster)
 {
-	unsigned int internal_freq;
-	int i;
+	unsigned int internal_freq = cluster->walt_internal_freq_limit;
 
-	internal_freq = cluster->walt_internal_freq_limit;
+	/* Sovereign Waffle v13.2: never shrink WALT cpu_capacity_orig via fmax_cap */
 	cluster->walt_internal_freq_limit = cluster->max_freq;
-
-	if (likely(!waltgov_disabled)) {
-		for (i = 0; i < MAX_FREQ_CAP; i++)
-			cluster->walt_internal_freq_limit = min(fmax_cap[i][cluster->id],
-					     cluster->walt_internal_freq_limit);
-	}
 
 	return cluster->walt_internal_freq_limit != internal_freq;
 }
